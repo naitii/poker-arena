@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poker-arena</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">♠</span> poker<b>arena</b></div>
+  <div id="room-info" class="chips-row"></div>
+  <span class="spacer"></span>
+  <div id="host" class="group" hidden>
+    <span class="muted">Hosting <strong id="host-code"></strong></span>
+    <button id="start" class="primary small">▶ Start</button>
+    <button id="stop" class="small">■ Stop</button>
+  </div>
+  <div class="themes" role="group" aria-label="Table colour">
+    <button type="button" data-theme-name="emerald" aria-label="Emerald"></button>
+    <button type="button" data-theme-name="sapphire" aria-label="Sapphire"></button>
+    <button type="button" data-theme-name="ruby" aria-label="Ruby"></button>
+    <button type="button" data-theme-name="onyx" aria-label="Onyx"></button>
+  </div>
+  <span id="who" class="muted"></span>
+  <button id="logout" class="ghost small" hidden>Log out</button>
+</header>
+<p id="notice" role="alert"></p>
+
+<section id="auth" class="landing" hidden>
+  <div class="hero">
+    <div class="scene" aria-hidden="true">
+      <div class="fan">
+        <span class="card">A<i>♠</i></span><span class="card red">K<i>♥</i></span><span class="card red">Q<i>♦</i></span><span class="card">J<i>♣</i></span>
+      </div>
+      <div class="coin"><span style="--i:-4"></span><span style="--i:-3"></span><span style="--i:-2"></span><span style="--i:-1"></span><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span></div>
+    </div>
+    <h1>Deal yourself <em>in.</em></h1>
+    <p>Play Hold'em with friends on your network, or pit your bot against theirs.</p>
+  </div>
+  <form id="auth-form" class="panel stack">
+    <h2>Take a seat</h2>
+    <label>Username <input name="username" required pattern="[A-Za-z0-9_\-]{3,32}" autocomplete="username" placeholder="3+ letters or numbers"></label>
+    <label>Password <input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="at least 8 characters"></label>
+    <button name="mode" value="login" class="primary">Log in</button>
+    <button name="mode" value="register">Create account</button>
+  </form>
+</section>
+
+<div id="lobby" class="lobby" hidden>
+  <form id="join-form" class="panel stack">
+    <h2>Join a table</h2>
+    <p class="muted">Got a code from the host? Enter it here.</p>
+    <label>Room code <input name="code" class="code" required maxlength="6" placeholder="ABC234" autocomplete="off"></label>
+    <label>Room password <input name="password" required autocomplete="off"></label>
+    <label>Buy-in <input name="buy_in" type="number" placeholder="table maximum"></label>
+    <button class="primary">Sit down</button>
+  </form>
+  <form id="create-form" class="panel stack">
+    <h2>Open a new table</h2>
+    <div class="segmented">
+      <label><input type="radio" name="variant" value="nl" checked><span>No-Limit</span></label>
+      <label><input type="radio" name="variant" value="limit"><span>Limit</span></label>
+    </div>
+    <div class="grid">
+      <label>Seats <input name="seats" type="number" min="2" max="9" value="4" required></label>
+      <label>Turn clock (seconds) <input name="deadline_s" type="number" min="1" max="120" value="30" required></label>
+      <label>Small blind <input name="sb" type="number" min="1" value="5" required></label>
+      <label>Big blind <input name="bb" type="number" min="2" value="10" required></label>
+      <label>Min buy-in <input name="buy_in_min" type="number" value="200" required></label>
+      <label>Max buy-in <input name="buy_in_max" type="number" value="1000" required></label>
+    </div>
+    <button>Create table</button>
+    <div id="created" class="invite" hidden>
+      <div><span class="muted">Code</span><strong id="created-code"></strong></div>
+      <div><span class="muted">Password</span><strong id="created-password"></strong></div>
+      <p class="muted">Share both with your players, then sit down.</p>
+    </div>
+  </form>
+</div>
+
+<main id="table" class="game" hidden>
+  <section class="play">
+    <div id="stage">
+      <div class="table3d" aria-hidden="true"><div class="rail"><div class="felt"><span>POKER ARENA</span></div></div></div>
+      <div class="middle">
+        <div class="pot-row"><div id="pot-chips"></div><div id="pot" class="pot"></div></div>
+        <div id="board" class="cards"></div>
+        <div id="status" class="status" aria-live="polite"></div>
+      </div>
+      <div id="seats"></div>
+    </div>
+    <div class="dock">
+      <div class="table-controls">
+        <button id="sit" class="ghost small">Sit out</button>
+        <button id="leave" class="ghost small">Leave table</button>
+      </div>
+      <div id="actions"></div>
+    </div>
+  </section>
+  <aside class="panel side">
+    <nav class="tabs">
+      <button type="button" data-tab="standings" class="active">Standings</button>
+      <button type="button" data-tab="feed">Table log</button>
+      <button type="button" data-tab="history">My hands</button>
+    </nav>
+    <div data-pane="standings"><table><tbody id="leaderboard"></tbody></table></div>
+    <div data-pane="feed" hidden><ol id="log"></ol></div>
+    <div data-pane="history" hidden>
+      <button id="load-hands" class="small">Refresh</button>
+      <ul id="hands"></ul>
+      <pre id="hand-detail" hidden></pre>
+    </div>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
